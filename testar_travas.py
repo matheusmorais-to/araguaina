@@ -69,7 +69,7 @@ for n, ok in (("motivo de fraude", robo.licitacoes.punicoes.motivo("LEI 14133 - 
 # Tribunais de Contas: dado ruim não entra (fica a lista anterior) e CPF nunca passa
 TB = robo.SITE / "dados" / "tribunais.js"
 trib = robo.json.loads((t := TB.read_text(encoding="utf-8"))[t.index("=") + 1:].rstrip().rstrip(";")) if TB.exists() else None
-for n, mexe in () if trib is None else (("decisões cortadas", lambda d: d["tce"].__delitem__(slice(30, None))), ("decisão de órgão de outra cidade", lambda d: d["tce"][0].__setitem__(3, "Prefeitura Municipal de Gurupi")),
+for n, mexe in () if trib is None else (("decisões cortadas", lambda d: d["tce"].__delitem__(slice(10, None))), ("decisão de órgão de outra cidade", lambda d: d["tce"][0].__setitem__(3, "Prefeitura Municipal de Gurupi")),
                 ("decisões fora de ordem", lambda d: d["tce"].reverse()), ("sumiram as contas do prefeito", lambda d: d.__setitem__("tce", [r for r in d["tce"] if r[10] != "prefeito"])),
                 ("CPF com pontos numa decisão", lambda d: d["tce"][0][7].append(["multa", "Aplicar multa a Fulano, CPF 123.456.789-01", []])),
                 ("CPF sem pontos numa decisão", lambda d: d["tce"][0][7].append(["multa", "Aplicar multa a Fulano, 12345678901, Secretário", []]))):
