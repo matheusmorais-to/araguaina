@@ -1,0 +1,46 @@
+name: Robô do site
+on:
+  schedule:
+    - cron: "47 6 * * *"   # 3h47 da madrugada no Tocantins
+  push:                    # também roda quando alguém muda o próprio robô
+    branches: [main]
+    paths: ["*.py", ".github/workflows/robo.yml", "site/index.html"]
+  workflow_dispatch:
+    inputs:
+      aceitar_mudanca:
+        description: "Aceitar mudança grande (só depois de conferir na Câmara)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: robo
+  cancel-in-progress: false
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Testar as travas
+        run: python3 testar_travas.py
+      - name: Coletar e conferir (se algo estiver estranho, para aqui)
+        run: python3 robo.py ${{ inputs.aceitar_mudanca && '--aceitar-mudanca' || '' }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - name: Publicar
+        id: site
+        uses: actions/deploy-pages@v5
+      - name: Guardar esta versão como a última boa
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site licitacoes-vencedores.json tribunais-decisoes.json propostas-detalhes.json
+          git diff --cached --quiet || { git commit -qm "Dados de $(TZ=America/Araguaina date +%d/%m/%Y)"; git push; }

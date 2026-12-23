@@ -1,0 +1,5 @@
+cache/
+*.csv
+CONFERENCIA.md
+conferencia-presenca.py
+__pycache__/
