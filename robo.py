@@ -182,6 +182,8 @@ def rodar(b, aceitar=False, gravar=True):
 
 def avisar(texto):
     print(texto)
+    if os.environ.get("GITHUB_ACTIONS") and texto[:1] in "⛔⚠":     # aparece na página da execução, sem precisar abrir o log
+        print(("::error::" if texto.startswith("⛔") else "::warning::") + texto.replace("\n", " "))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f: f.write(texto + "\n")
 
